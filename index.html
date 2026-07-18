@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ NFT Magic Generator | Advanced Edition</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1e1233 0%, #0d0614 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 40px 20px;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 1s ease;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #ff007f, #7928ca, #00dfd8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(121, 40, 202, 0.5);
+        }
+
+        header p {
+            color: #b3a4cb;
+            font-size: 1.1rem;
+        }
+
+        .main-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            animation: fadeInUp 1s ease;
+        }
+
+        .btn-generate {
+            background: linear-gradient(45deg, #7928ca, #ff007f);
+            color: white;
+            border: none;
+            padding: 16px 36px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 0, 127, 0.4);
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 0 35px rgba(255, 0, 127, 0.7);
+        }
+
+        .btn-generate:active {
+            transform: translateY(1px);
+        }
+
+        .loader {
+            display: none;
+            margin: 30px auto 0;
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top-color: #00dfd8;
+            animation: spin 1s linear infinite;
+        }
+
+        .gallery-title {
+            margin-top: 60px;
+            font-size: 1.5rem;
+            color: #00dfd8;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        #gallery {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .nft-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transform: scale(0);
+            animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .nft-card:hover {
+            border-color: #ff007f;
+            transform: translateY(-5px) !important;
+            box-shadow: 0 10px 20px rgba(255, 0, 127, 0.2);
+        }
+
+        .nft-card img {
+            width: 100%;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            background: #221a30;
+        }
+
+        .nft-card span {
+            font-size: 0.9rem;
+            color: #b3a4cb;
+            font-weight: bold;
+        }
+
+        /* ----- Modal Pop-up Styles ----- */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 5, 18, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #1c1427;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            max-width: 750px;
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+            position: relative;
+            animation: modalFadeIn 0.4s ease;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .close-modal:hover {
+            background: #ff007f;
+        }
+
+        .modal-preview {
+            flex: 1;
+            background: #0d0716;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-preview img {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+
+        .modal-info {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .modal-info h3 {
+            color: #00dfd8;
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+        }
+
+        .traits-list {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+
+        .traits-list li {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+        }
+
+        .traits-list li .trait-type {
+            color: #b3a4cb;
+        }
+
+        .traits-list li .trait-value {
+            color: #ff007f;
+            font-weight: bold;
+        }
+
+        .btn-download-modal {
+            background: #4CAF50;
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            display: block;
+            box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-download-modal:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 600px) {
+            .modal-content { flex-direction: column; }
+            .modal-info { padding: 20px; }
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-40px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { to { transform: scale(1); } }
+        @keyframes modalFadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>NFT Magic Generator ⚡</h1>
+    <p>The ultimate layer-based artwork generator for Web3 ecosystems</p>
+</header>
+
+<div class="main-container">
+    <h2 style="margin-bottom: 15px; color: #00dfd8;">Generate Your Collection</h2>
+    <p style="color: #b3a4cb; margin-bottom: 30px;">Click the button below to randomly combine layers and create unique art.</p>
+    
+    <button class="btn-generate" onclick="generateNFT()">✨ Mint New NFT</button>
+    <div class="loader" id="loader"></div>
+</div>
+
+<h3 class="gallery-title">🎨 Generated NFTs Gallery</h3>
+<div id="gallery"></div>
+
+<!-- Modal Structure -->
+<div class="modal" id="nftModal">
+    <div class="modal-content">
+        <button class="close-modal" onclick="closeModal()">✕</button>
+        <div class="modal-preview">
+            <img id="modalImg" src="" alt="NFT Preview">
+        </div>
+        <div class="modal-info">
+            <div>
+                <h3 id="modalTitle">CyberItem #1</h3>
+                <ul class="traits-list" id="modalTraits"></ul>
+            </div>
+            <a class="btn-download-modal" id="modalDownloadBtn" href="#" download="">📥 Download Artwork</a>
+        </div>
+    </div>
+</div>
+
+<canvas id="canvas" width="600" height="600" style="display:none;"></canvas>
+
+<script>
+let nftCounter = 0;
+
+// Test layers with structured data for simulation
+const layers = {
+    backgrounds: [
+        { name: 'Pink Neon', url: 'https://placehold.co/600x600/1e0b36/ff007f/png?text=⚡' },
+        { name: 'Cyan Ocean', url: 'https://placehold.co/600x600/0b2536/00dfd8/png?text=💎' },
+        { name: 'Acid Green', url: 'https://placehold.co/600x600/2a360b/a2ff00/png?text=🍀' }
+    ],
+    bodies: [
+        { name: 'Cyber Android', url: 'https://placehold.co/600x600/f6f6f6/000000/png?text=Robot+Body' },
+        { name: 'Deep Space Alien', url: 'https://placehold.co/600x600/f6f6f6/000000/png?text=Alien+Body' }
+    ],
+    eyes: [
+        { name: 'Red Laser', url: 'https://placehold.co/600x600/f6f6f6/000000/png?text=Laser+Eyes' },
+        { name: 'Anime Eyes', url: 'https://placehold.co/600x600/f6f6f6/000000/png?text=Crying+Eyes' },
+        { name: 'Matrix Glasses', url: 'https://placehold.co/600x600/f6f6f6/000000/png?text=Glasses' }
+    ]
+};
+
+function getRandomElement(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+async function loadImage(url) {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.src = url;
+        img.onload = () => resolve(img);
+    });
+}
+
+async function generateNFT() {
+    const loader = document.getElementById('loader');
+    loader.style.display = 'block';
+
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const bg = getRandomElement(layers.backgrounds);
+    const body = getRandomElement(layers.bodies);
+    const eye = getRandomElement(layers.eyes);
+
+    try {
+        const [bgImg, bodyImg, eyesImg] = await Promise.all([
+            loadImage(bg.url),
+            loadImage(body.url),
+            loadImage(eye.url)
+        ]);
+
+        ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+        ctx.drawImage(bodyImg, 0, 0, canvas.width, canvas.height);
+        ctx.drawImage(eyesImg, 0, 0, canvas.width, canvas.height);
+
+        const dataUrl = canvas.toDataURL('image/png');
+        nftCounter++;
+
+        const nftData = {
+            id: nftCounter,
+            image: dataUrl,
+            traits: [
+                { type: 'Background', value: bg.name },
+                { type: 'Body', value: body.name },
+                { type: 'Eyes', value: eye.name }
+            ]
+        };
+
+        const card = document.createElement('div');
+        card.className = 'nft-card';
+        card.onclick = () => openModal(nftData);
+        
+        const img = document.createElement('img');
+        img.src = dataUrl;
+        
+        const span = document.createElement('span');
+        span.innerText = `CyberItem #${nftCounter}`;
+
+        card.appendChild(img);
+        card.appendChild(span);
+        document.getElementById('gallery').prepend(card);
+
+    } catch (error) {
+        console.error("Error generating artwork:", error);
+    } finally {
+        loader.style.display = 'none';
+    }
+}
+
+function openModal(nftData) {
+    const modal = document.getElementById('nftModal');
+    
+    document.getElementById('modalImg').src = nftData.image;
+    document.getElementById('modalTitle').innerText = `CyberItem #${nftData.id}`;
+    
+    const downloadBtn = document.getElementById('modalDownloadBtn');
+    downloadBtn.href = nftData.image;
+    downloadBtn.download = `CyberItem-${nftData.id}.png`;
+
+    const traitsList = document.getElementById('modalTraits');
+    traitsList.innerHTML = '';
+    
+    nftData.traits.forEach(trait => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+            <span class="trait-type">${trait.type}</span>
+            <span class="trait-value">${trait.value}</span>
+        `;
+        traitsList.appendChild(li);
+    });
+
+    modal.style.display = 'flex';
+}
+
+function closeModal() {
+    document.getElementById('nftModal').style.display = 'none';
+}
+
+window.onclick = function(event) {
+    const modal = document.getElementById('nftModal');
+    if (event.target == modal) {
+        modal.style.display = 'none';
+    }
+}
+</script>
+
+</body>
+</html>
+
